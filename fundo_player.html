@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><title>Fundo animado</title>
+<!-- Fonte 'Fundo animado' do OBS (navegador 1920x1080): toca o fundo escolhido na aba 🌄 do Tieta Deck.
+     Velocidade muda NA HORA sem recarregar (playbackRate), troca de fundo com esmaecer (02/12, ele: 'pisca a tela'). -->
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+video{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;opacity:0;transition:opacity .9s ease}
+video.on{opacity:1}</style></head><body>
+<video id="a" muted loop playsinline></video><video id="b" muted loop playsinline></video>
+<script>
+let vel=1,atual='',frente=document.getElementById('a'),tras=document.getElementById('b');
+function url(arq){return '/fundos/video/'+encodeURIComponent(arq)}
+function trocar(arq){
+  if(!arq||arq===atual)return;atual=arq;
+  tras.src=url(arq);tras.playbackRate=vel;
+  tras.oncanplay=()=>{tras.oncanplay=null;tras.play().catch(()=>{});tras.playbackRate=vel;
+    tras.classList.add('on');frente.classList.remove('on');
+    const velho=frente;setTimeout(()=>{if(!velho.classList.contains('on')){velho.pause();velho.removeAttribute('src');velho.load()}},1000);
+    [frente,tras]=[tras,frente]};
+}
+function velocidade(v){vel=Math.max(.1,Math.min(2,v/100));frente.playbackRate=vel;tras.playbackRate=vel}
+async function estado(){try{const d=await (await fetch('/fundos?leve=1')).json();velocidade(d.velocidade);trocar(d.atual)}catch(e){setTimeout(estado,2000)}}
+function ouvir(){const es=new EventSource('/eventos');
+  es.onmessage=m=>{const ev=JSON.parse(m.data);if(ev.acao!=='fundo')return;if(ev.velocidade)velocidade(ev.velocidade);if(ev.arq)trocar(ev.arq)};
+  es.onerror=()=>{es.close();setTimeout(ouvir,2000)}}
+estado();ouvir();
+</script></body></html>

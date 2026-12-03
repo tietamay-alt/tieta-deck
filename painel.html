@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tieta Deck</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tieta Deck"><meta name="theme-color" content="#0d0d12">
+<link rel="apple-touch-icon" href="/icone.png?v=td"><link rel="icon" href="/icone.png?v=td">
+<style>
+:root{--bg:#0d0d12;--bg2:#15151d;--card:#1b1b25;--tx:#f2f2f5;--mut:#8a8a9a;--acc:#1cc8b4;--live:#ff3b3b;
+  --som:#4f8cff;--video:#ff4f6d;--imagem:#3ddc84}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0b3533 0%,var(--bg) 60%);color:var(--tx);
+  font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:12px 12px 90px;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{height:46px;width:auto;display:block;border-radius:10px;filter:drop-shadow(0 2px 8px rgba(28,200,180,.35))}
+.apagar{border:0;background:rgba(0,0,0,.55);color:#bbb;border-radius:8px;padding:4px 7px;font-size:13px;cursor:pointer}
+.apagar:hover{background:#7a1f1f;color:#fff}
+#busca{flex:1;min-width:0;background:var(--bg2);border:1px solid #2c2c3a;color:var(--tx);border-radius:10px;padding:10px 12px;font-size:15px}
+#parar{background:var(--live);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;white-space:nowrap}
+#abas{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.aba{flex:none;background:var(--bg2);border:1px solid #2c2c3a;color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+.aba.on{background:var(--acc);color:#111;font-weight:800;border-color:var(--acc)}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--mut);font-size:13px}
+.linha input[type=range]{width:110px;accent-color:var(--acc)}
+.enviar{background:var(--bg2);border:1px dashed #444;color:var(--tx);border-radius:10px;padding:8px 12px;cursor:pointer}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.b{position:relative;border-radius:14px;min-height:110px;overflow:hidden;cursor:pointer;user-select:none;
+  background:linear-gradient(145deg,var(--card),#121219);border:1px solid #2a2a38;transition:transform .08s,border-color .15s,box-shadow .15s}
+.b:hover{border-color:#444;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.b:active,.b.tocando{transform:scale(.95)}
+.b.tocando{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 0 30px rgba(28,200,180,.35)}
+.b .fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;pointer-events:none}
+.b.som::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(79,140,255,.25),transparent 60%)}
+.b .conteudo{position:relative;padding:10px;display:flex;flex-direction:column;justify-content:space-between;height:100%;min-height:110px}
+.b .nome{font-weight:700;line-height:1.2;text-shadow:0 1px 3px #000;word-break:break-word}
+.b .rodape{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;color:#111}
+.som .tag{background:var(--som);color:#fff}.video .tag{background:var(--video);color:#fff}.imagem .tag{background:var(--imagem)}
+.tecla{color:var(--mut);font-size:11px}
+.ouvir{border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer}
+.ouvir:hover{background:rgba(255,255,255,.18)}
+.estrela{position:absolute;top:6px;right:6px;z-index:2;border:0;background:rgba(0,0,0,.55);color:#bbb;border-radius:999px;
+  width:34px;height:34px;font-size:20px;line-height:1;cursor:pointer}
+.estrela.on{color:var(--acc);text-shadow:0 0 10px rgba(28,200,180,.7)}
+.b .nome{padding-right:34px}
+.emo{font-size:46px;line-height:1;margin:2px 0 4px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.b .fundo.icone{opacity:.85}
+.secao{grid-column:1/-1;color:var(--acc);font:800 15px system-ui;margin:8px 2px 0;border-bottom:1px solid #2c2c3a;padding-bottom:6px}
+#vazio{color:var(--mut);padding:30px;line-height:1.6;text-align:center}
+#barra{position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,18,.94);backdrop-filter:blur(8px);border-top:1px solid #2a2a38;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+#barra .bloco{flex:1;min-width:0;display:flex;gap:10px;align-items:center}
+#barra .mini{width:96px;height:54px;border-radius:8px;background:#000;object-fit:cover;flex:none}
+#barra .titulo{font-size:12px;color:var(--mut)}#barra .oque{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block;margin-right:5px}
+.pt.on{background:var(--live);box-shadow:0 0 8px var(--live);animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.35}}
+#prev{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#prev .caixa{background:var(--bg2);border-radius:16px;padding:14px;max-width:560px;width:100%;text-align:center}
+#prev video,#prev img{max-width:100%;max-height:60vh;border-radius:10px;background:#000}
+#prev .acoes{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#prev button{border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer}
+.bt-live{background:var(--live);color:#fff}.bt-fechar{background:#333;color:#fff}
+.modo{background:var(--bg2);border:1px solid #2c2c3a;border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--tx)}
+.modo:has(input:checked){border-color:var(--acc);background:#0b3533}
+.ctl{border:0;border-radius:12px;width:52px;height:52px;font-size:22px;cursor:pointer;background:#2a2a38;color:#fff;flex:none}
+.parar2{background:var(--live)}
+@media(max-width:520px){.grade{grid-template-columns:repeat(2,1fr)}#barra .mini{width:72px;height:40px}}
+/* ===== VERSÕES DE VISUAL (02/12, para ele escolher): ?tema=a (estilo Stream Deck) | ?tema=b (soundboard colorido) ===== */
+/* A: teclas quadradas, ícone grande no meio, fundo preto fosco, brilho amarelo no que toca */
+body.tema-a{background:#061012;background-image:radial-gradient(1000px 520px at 50% -160px,rgba(28,200,180,.16),transparent 70%)}
+.tema-a .logo{}
+.tema-a #abas{background:#111117;border:1px solid #23232e;border-radius:14px;padding:5px;gap:4px;width:max-content;max-width:100%}
+.tema-a .aba{border:0;background:transparent;border-radius:10px;padding:8px 14px;color:var(--mut);font-weight:700}
+.tema-a .aba.on{background:#23232e;color:var(--acc);box-shadow:inset 0 0 0 1px #3a3a48}
+.tema-a .grade{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.tema-a .b{aspect-ratio:1;min-height:0;border-radius:20px;background:linear-gradient(180deg,#1a1a22,#0f0f14);border:1px solid #262632;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -6px 14px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.45)}
+.tema-a .b.som::before{background:none}
+.tema-a .b .conteudo{min-height:0;height:100%;align-items:center;justify-content:center;text-align:center;padding:8px;gap:4px}
+.tema-a .b .conteudo>div:first-child{display:flex;flex-direction:column;align-items:center}
+.tema-a .emo{font-size:52px;margin:0}
+.tema-a .b .nome{padding-right:0;font-size:12.5px;font-weight:700;color:#d8d8e0;text-shadow:none;max-height:2.5em;overflow:hidden}
+.tema-a .b .rodape{position:absolute;left:6px;right:6px;bottom:6px;opacity:0;transition:opacity .15s}
+.tema-a .b:hover .rodape{opacity:1}
+.tema-a .tag{display:none}
+.tema-a .estrela{width:26px;height:26px;font-size:15px;top:5px;right:5px;background:transparent}
+.tema-a .b .fundo{opacity:.55}.tema-a .b.video .nome,.tema-a .b.imagem .nome{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 4px}
+.tema-a .b.tocando{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 0 26px rgba(28,200,180,.45),inset 0 0 30px rgba(28,200,180,.12)}
+/* B: cartões coloridos largos, círculo com o emoji, ondinha de som no que toca */
+body.tema-b{background:linear-gradient(160deg,#120d1f 0%,#0b0b12 45%,#0d1418 100%)}
+.tema-b header{position:sticky;top:0;z-index:5;background:rgba(11,11,18,.75);backdrop-filter:blur(10px);margin:-12px -12px 10px;padding:12px}
+.tema-b .logo{}
+.tema-b .aba{border:0;background:rgba(255,255,255,.06);font-weight:700}
+.tema-b .aba.on{background:linear-gradient(90deg,#1cc8b4,#3b8cff);color:#04201d}
+.tema-b .grade{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tema-b .b{min-height:84px;border-radius:16px;border:0;background:var(--cor,#2b2b3a)}
+.tema-b .b:nth-child(6n+1){--cor:linear-gradient(135deg,#3b2a7a,#1f1640)}.tema-b .b:nth-child(6n+2){--cor:linear-gradient(135deg,#7a2a4f,#3a1428)}
+.tema-b .b:nth-child(6n+3){--cor:linear-gradient(135deg,#1f5b7a,#0f2c3b)}.tema-b .b:nth-child(6n+4){--cor:linear-gradient(135deg,#7a5a1f,#3b2b0f)}
+.tema-b .b:nth-child(6n+5){--cor:linear-gradient(135deg,#1f7a4f,#0f3b27)}.tema-b .b:nth-child(6n+6){--cor:linear-gradient(135deg,#6a2a7a,#30143b)}
+.tema-b .b.som::before{background:none}
+.tema-b .b .conteudo{min-height:84px;flex-direction:row;align-items:center;gap:12px;padding:10px 12px}
+.tema-b .b .conteudo>div:first-child{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tema-b .emo{font-size:30px;width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);margin:0}
+.tema-b .b .nome{font-size:15px;padding-right:30px;word-break:normal;overflow-wrap:anywhere}
+.tema-b .b .rodape{position:absolute;right:8px;bottom:8px;gap:6px}
+.tema-b .tag,.tema-b .tecla{display:none}
+.tema-b .ouvir{font-size:0;padding:5px 7px}.tema-b .ouvir::before{content:"👁";font-size:13px}
+.tema-b .b.video .conteudo,.tema-b .b.imagem .conteudo{padding-left:14px}
+.tema-b .estrela{background:transparent;width:28px;height:28px;font-size:17px}
+.tema-b .b.tocando{box-shadow:0 0 0 2px #1cc8b4,0 8px 28px rgba(28,200,180,.3)}
+.tema-b .b.tocando .emo{animation:onda 1s ease-in-out infinite}
+@keyframes onda{0%,100%{box-shadow:0 0 0 0 rgba(28,200,180,.6)}50%{box-shadow:0 0 0 10px rgba(28,200,180,0)}}
+.editar{border:0;background:rgba(0,0,0,.55);color:#bbb;border-radius:8px;padding:4px 7px;font-size:13px;cursor:pointer}
+.editar:hover{background:#0b3533;color:#fff}
+.add{background:#0b3533;border:1px solid var(--acc);color:var(--tx);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700}
+#solte{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(6,16,18,.85);
+  border:4px dashed var(--acc);font:800 26px system-ui;color:var(--acc);text-align:center;pointer-events:none}
+#ed{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+#ed .caixa{background:var(--bg2);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+#ed h3{margin:0 0 10px}#ed label{display:block;color:var(--mut);font-size:13px;margin:10px 0 4px}
+#ed input[type=text]{width:100%;background:#0d0d12;border:1px solid #2c2c3a;color:var(--tx);border-radius:10px;padding:9px 11px;font-size:15px}
+#ed-emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;max-height:210px;overflow:auto;padding:2px}
+#ed-emojis button{font-size:24px;background:#1b1b25;border:1px solid #2a2a38;border-radius:8px;padding:4px 0;cursor:pointer}
+#ed-emojis button.on{border-color:var(--acc);background:#0b3533}
+#ed .previa{display:flex;align-items:center;gap:12px;margin-top:4px}#ed .previa .ico{width:64px;height:64px;border-radius:12px;
+  background:#1b1b25 center/cover;display:grid;place-items:center;font-size:40px;border:1px solid #2a2a38}
+#ed .acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#ed .acoes button,#ed .bt{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;background:#333;color:#fff}
+#ed .salvar{background:var(--acc);color:#04201d}
+</style></head><body>
+<script>try{const t=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema')||'a';if(t){document.body.classList.add('tema-'+t);localStorage.setItem('tema',t)}}catch(e){}</script>
+<header><img class="logo" src="/icone.png?v=td2" alt="Tieta Deck" title="Tieta Deck"><input id="busca" placeholder="buscar meme..."><button id="parar" title="Esc">■ PARAR</button></header>
+<div id="abas"></div>
+<div class="linha"><label>🔴 volume na live <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+<label>🎧 volume pra mim <input id="volme" type="range" min="0" max="1" step="0.05" value="0.25"></label>
+<label class="add" title="adiciona sons, vídeos ou GIFs na aba aberta (ou arraste os arquivos para cá)">➕ adicionar som/vídeo<input id="add" type="file" accept="image/*,audio/*,video/*" multiple hidden></label>
+<button class="enviar" id="nova-aba">🗂 nova aba</button>
+<label class="enviar" title="manda do celular e mostra na live na hora (vai para a aba 📱 do celular)">📷 mandar pra live<input id="arq" type="file" accept="image/*,audio/*,video/*" hidden></label>
+<label><input id="jah" type="checkbox" checked> já mostrar na live</label><span id="st"></span></div>
+<div class="linha modos"><label class="modo"><input id="segurar" type="checkbox"> ✋ segurar pra tocar (soltou, para)</label>
+<label class="modo"><input id="repetir" type="checkbox"> 🔁 repetir até eu parar</label></div>
+<div class="linha"><button class="modo" id="pago">💸 memes pagos: <b id="pago-st">desligado</b></button>
+<span id="pago-ult" style="color:var(--mut)"></span></div>
+<div class="grade" id="grade"></div>
+<div id="vazio" hidden>Nada aqui ainda. Clique em <b>➕ adicionar som/vídeo</b> ou arraste os arquivos para esta janela.<br>
+(eles ficam em <b>dados\midia\</b>, na pasta do Tieta Deck; cada pasta vira uma aba)</div>
+<div id="solte">solte aqui para adicionar<br><small id="solte-aba"></small></div>
+<div id="ed"><div class="caixa"><h3>✏️ editar botão</h3>
+  <label>nome do botão</label><input id="ed-nome" type="text" maxlength="40">
+  <label>ícone</label><div class="previa"><div class="ico" id="ed-ico"></div>
+    <div><label class="bt" style="display:inline-block;margin:0">🖼 usar uma imagem minha<input id="ed-img" type="file" accept="image/*" hidden></label>
+    <button class="bt" id="ed-semimg" style="margin-top:6px">tirar a imagem</button></div></div>
+  <label>ou escolha um emoji (ou cole qualquer um aqui: <input id="ed-emo" type="text" maxlength="8" style="width:70px;display:inline-block;padding:4px 6px">)</label>
+  <div id="ed-emojis"></div>
+  <div class="acoes"><button id="ed-auto">🎲 adivinhar pelo nome</button><button id="ed-cancelar">cancelar</button><button class="salvar" id="ed-salvar">salvar</button></div>
+</div></div>
+
+<div id="barra">
+  <div class="bloco"><video id="noar-v" class="mini" muted playsinline hidden></video><img id="noar-i" class="mini" hidden>
+    <div style="min-width:0"><div class="titulo"><span id="pt" class="pt"></span>NO AR NA LIVE</div><div class="oque" id="noar">nada tocando</div></div></div>
+  <button class="ctl" id="pausa" title="pausar/continuar (espaço)">⏸</button><button class="ctl parar2" id="parar2" title="parar (Esc)">■</button>
+</div>
+
+<div id="prev"><div class="caixa"><div id="prev-midia"></div><div id="prev-nome" style="margin-top:8px;font-weight:700"></div>
+  <div class="acoes"><button class="bt-live" id="prev-live">▶ tocar NA LIVE</button><button class="bt-fechar" id="prev-fechar">fechar</button></div>
+  <div style="color:var(--mut);font-size:12px;margin-top:8px">a prévia toca só aqui, pra ti (não vai pra live)</div></div></div>
+
+<script>
+let dados={},aba=null,filtro="";
+const teclas="1234567890",$=id=>document.getElementById(id);
+const ICONE={som:"🔊",video:"🎬",imagem:"🖼️"};
+async function carregar(){
+  dados=await (await fetch('/botoes')).json();
+  const nomes=[LIVE,...Object.keys(dados),FUNDOS];
+  if(!aba||(!dados[aba]&&aba!==FUNDOS&&aba!==LIVE))aba=Object.keys(dados)[0]||LIVE;
+  $('abas').innerHTML=nomes.map(n=>`<button class="aba ${n==aba?'on':''}" data-n="${n}">${n} <small>${dados[n]?dados[n].length:''}</small></button>`).join('');
+  document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{aba=b.dataset.n;carregar()});
+  if(aba===FUNDOS){$('vazio').hidden=true;return desenharFundos()}
+  if(aba===LIVE){$('vazio').hidden=true;return desenharLive()}
+  $('vazio').hidden=Object.values(dados).some(l=>l.length);desenhar();
+}
+// 🎛️ LIVE (02/12): os botões do Stream Deck físico (live.py no servidor). Acende o que está ligado.
+const LIVE='🎛️ live';let tLive=null;
+function tecla(id,emo,nome,on,extra){return `<div class="b ${on?'tocando':''}" data-acao="${id}" ${extra||''}><div class="conteudo"><div><div class="emo">${emo}</div><div class="nome">${nome}</div></div></div></div>`}
+async function desenharLive(){
+  const g=$('grade');let d;
+  try{const r=await fetch('/live/estado');if(!r.ok)throw await r.text();d=await r.json()}
+  catch(e){g.innerHTML=`<div class="secao" style="color:var(--live)">não consegui falar com o OBS (ele está aberto?) ${e||''}</div>`;clearTimeout(tLive);tLive=setTimeout(()=>{if(aba===LIVE)desenharLive()},3000);return}
+  g.innerHTML=`<div class="secao">🎬 cenas</div>`+d.cenas.map(c=>tecla('cena','🎬',c,c===d.atual,`data-nome="${c.replace(/"/g,'&quot;')}"`)).join('')+
+    `<div class="secao">🎙️ controles</div>`+
+    tecla('mic',d.mic_mudo?'🔇':'🎙️',d.mic_mudo?'mic MUDO':'mic ligado',d.mic_mudo)+
+    tecla('gravar',d.gravando?'⏺️':'⚪',d.gravando?'gravando...':'gravar',d.gravando)+
+    tecla('replay','💾','salvar replay',false)+tecla('celular','📱','celular 3D',d.celular)+tecla('musica','🎵','▶/⏸ música',false)+
+    `<div class="secao" id="l-st" style="color:var(--mut);font:400 13px system-ui;border:0"></div>`;
+  g.querySelectorAll('.b[data-acao]').forEach(el=>el.onclick=async()=>{
+    const a=el.dataset.acao;let u='/live/'+a;
+    if(a==='cena')u+='?nome='+encodeURIComponent(el.dataset.nome);
+    if(a==='mic')u+='?mudo='+(d.mic_mudo?0:1);
+    el.classList.add('tocando');const r=await fetch(u);
+    if(!r.ok){$('l-st').textContent=await r.text()}else setTimeout(desenharLive,300)});
+  clearTimeout(tLive);tLive=setTimeout(()=>{if(aba===LIVE)desenharLive()},2500);
+}
+// 🌄 FUNDOS (02/12): o fundo animado da live. Clicar troca no OBS; a barra muda a velocidade; zip de parallax solto na
+// pasta vira fundo sozinho (fundos.py no servidor).
+const FUNDOS='🌄 fundos';let tFundo=null,tVel=null;
+async function desenharFundos(){
+  const g=$('grade');let d;
+  try{d=await (await fetch('/fundos')).json()}catch(e){g.innerHTML='<div class="secao">não consegui ler os fundos</div>';return}
+  const aviso=d.gerando?`⏳ gerando o fundo de <b>${d.gerando}</b>... (leva 1-2 min)`:
+             d.esperando.length?`⏳ na fila: ${d.esperando.join(', ')} (espera o jogo pesado fechar, se estiver aberto)`:'';
+  g.innerHTML=`<div class="secao" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:0">
+      <button class="modo" id="f-mostrar">${d.visivel?'👁 fundo aparecendo':'🚫 fundo escondido'}</button>
+      <label style="color:var(--tx);font:600 14px system-ui">🐢 velocidade <button class="modo" id="f-menos" title="-1%">−</button>
+        <input id="f-vel" type="range" min="10" max="200" step="1" value="${d.velocidade}" style="width:220px;accent-color:var(--acc)">
+        <button class="modo" id="f-mais" title="+1%">+</button> <b id="f-vel-n">${d.velocidade}%</b> 🐇</label>
+      <span id="f-st" style="color:var(--mut);font:400 13px system-ui"></span></div>
+    ${aviso?`<div class="secao" style="color:var(--tx);font-weight:400;border:0">${aviso}</div>`:''}
+    ${d.erro?`<div class="secao" style="color:var(--live);font-weight:400;border:0">deu erro: ${d.erro}</div>`:''}
+    ${d.itens.map(f=>`<div class="b ${f.arq===d.atual?'tocando':''}" data-arq="${f.arq}"><img class="fundo" src="${f.mini}" style="opacity:.9">
+      <div class="conteudo"><div class="nome">${f.nome}</div><div class="rodape"><span class="tag" style="background:var(--acc)">${f.arq===d.atual?'NO AR':'fundo'}</span></div></div></div>`).join('')}
+    <div class="secao" style="color:var(--mut);font:400 13px system-ui;border:0;grid-column:1/-1">Para pôr um fundo novo: solta em <b>${d.pasta}</b>
+      um <b>.zip</b> de camadas de <b>parallax</b> (OpenGameArt / itch.io) ou um vídeo <b>.mp4</b> em loop (ex.: MoeWalls). Precisa do ffmpeg. Confere a licença. Ele aparece aqui sozinho.</div>`;
+  g.querySelectorAll('.b[data-arq]').forEach(el=>el.onclick=async()=>{
+    $('f-st').textContent='trocando...';const r=await fetch('/fundo?arq='+encodeURIComponent(el.dataset.arq));
+    $('f-st').textContent=r.ok?'trocado ✔':'não deu: '+await r.text();if(r.ok)desenharFundos()});
+  $('f-mostrar').onclick=async()=>{const r=await fetch('/fundo/mostrar?on='+(d.visivel?0:1));
+    if(!r.ok)$('f-st').textContent='não deu: '+await r.text();else desenharFundos()};
+  // velocidade de 1 em 1% (02/12, ele: 'ajuste mais fino'): a barra anda de 1 em 1 e os botões − / + mexem 1% por clique
+  const mandarVel=v=>{v=Math.max(10,Math.min(200,v));$('f-vel').value=v;$('f-vel-n').textContent=v+'%';clearTimeout(tVel);
+    tVel=setTimeout(async()=>{const r=await fetch('/fundo/velocidade?v='+v);$('f-st').textContent=r.ok?'velocidade ✔':'não deu: '+await r.text()},250)};
+  $('f-vel').oninput=e=>mandarVel(+e.target.value);
+  $('f-menos').onclick=e=>{e.preventDefault();mandarVel(+$('f-vel').value-1)};
+  $('f-mais').onclick=e=>{e.preventDefault();mandarVel(+$('f-vel').value+1)};
+  clearTimeout(tFundo);if(d.gerando||d.esperando.length)tFundo=setTimeout(()=>{if(aba===FUNDOS)desenharFundos()},5000);
+}
+function lista(){
+  if(!filtro)return dados[aba]||[];
+  const vistos=new Set();   // as abas ⭐ repetem os itens: não mostrar duas vezes na busca
+  return Object.values(dados).flat().filter(b=>b.nome.toLowerCase().includes(filtro)&&!vistos.has(b.id)&&vistos.add(b.id));
+}
+function desenhar(){
+  const g=$('grade'),itens=lista();
+  const fav=aba==='⭐ favoritos'&&!filtro;   // favoritos: subpartes 'sons' e 'vídeos'
+  g.innerHTML=itens.map((b,i)=>{
+    const grupo=b.tipo==='som'?'som':'video',ant=i?(itens[i-1].tipo==='som'?'som':'video'):null;
+    const sec=fav&&grupo!==ant?`<div class="secao">${grupo==='som'?'🔊 sons':'🎬 vídeos'} <small>${itens.filter(x=>(x.tipo==='som')===(grupo==='som')).length}</small></div>`:'';
+    const fundo=b.tipo==='video'?`<video class="fundo" src="${b.url}#t=0.5" muted preload="metadata" playsinline></video>`:
+               b.tipo==='imagem'?`<img class="fundo" src="${b.url}" loading="lazy">`:
+               b.icone?`<img class="fundo icone" src="${b.icone}" loading="lazy">`:'';
+    const emo=b.tipo==='som'&&!b.icone?`<div class="emo">${b.emoji||'🔊'}</div>`:'';
+    return sec+`<div class="b ${b.tipo}" data-i="${i}">${fundo}<button class="estrela ${b.fav?'on':''}" title="favorito">${b.fav?'★':'☆'}</button><div class="conteudo">
+      <div>${emo}<div class="nome">${b.tipo==='som'?'':ICONE[b.tipo]+' '}${b.nome}</div></div>
+      <div class="rodape"><span class="tag">${b.tipo}</span><span class="tecla">${i<10&&!filtro?teclas[i]:''}</span>
+      <button class="ouvir" title="prévia só pra ti">👁 prévia</button><button class="editar" title="editar nome e ícone">✏️</button><button class="apagar" title="apagar (vai para a Lixeira)">🗑</button></div></div></div>`}).join('');
+  g.querySelectorAll('.b').forEach(el=>{
+    const b=itens[+el.dataset.i];
+    el.onclick=e=>{if(e.target.closest('.estrela'))return favoritar(b);if(e.target.closest('.ouvir'))return previa(b);if(e.target.closest('.apagar'))return apagar(b);if(e.target.closest('.editar'))return editar(b);if(!$('segurar').checked)tocar(b,el)};
+    el.onpointerdown=e=>{if($('segurar').checked&&!e.target.closest('.ouvir,.estrela,.apagar,.editar')){el.setPointerCapture(e.pointerId);tocar(b,el);el.classList.add('tocando')}};
+    const soltar=()=>{if($('segurar').checked){fetch('/parar');el.classList.remove('tocando')}};
+    el.onpointerup=soltar;el.onpointercancel=soltar;
+  });
+}
+// ➕ ADICIONAR: botão ou arrastar arquivos; vai para a aba aberta (nas abas especiais, para 'sons' ou 'videos')
+let abasPasta={};
+async function pastaDestino(f){
+  try{abasPasta=await (await fetch('/abas')).json()}catch(e){}
+  if(abasPasta[aba])return abasPasta[aba];
+  return f.type.startsWith('audio')?'sons':'videos';
+}
+async function adicionar(files){
+  files=[...files].filter(f=>/^(audio|video|image)\//.test(f.type)||/\.(mp3|wav|ogg|m4a|mp4|webm|mov|gif|png|jpe?g|webp)$/i.test(f.name));
+  if(!files.length){$('st').textContent='esse tipo de arquivo não serve (use som, vídeo, GIF ou imagem)';return}
+  let ok=0;for(const f of files){$('st').textContent=`adicionando ${ok+1}/${files.length}...`;
+    const p=await pastaDestino(f);
+    const r=await fetch('/enviar?aba='+encodeURIComponent(p)+'&nome='+encodeURIComponent(f.name),{method:'POST',body:f});if(r.ok)ok++}
+  $('st').textContent=`${ok} adicionado(s) ✔`;carregar();
+}
+$('add').onchange=e=>{adicionar(e.target.files);e.target.value=''};
+let arrastando=0;
+addEventListener('dragenter',e=>{if(!e.dataTransfer.types.includes('Files'))return;arrastando++;$('solte').style.display='flex';
+  $('solte-aba').textContent='vai para: '+(abasPasta[aba]?aba:'🔊 sons / 🎬 vídeos')});
+addEventListener('dragleave',()=>{if(--arrastando<=0){arrastando=0;$('solte').style.display='none'}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();arrastando=0;$('solte').style.display='none';if(e.dataTransfer.files.length)adicionar(e.dataTransfer.files)});
+$('nova-aba').onclick=async()=>{const n=prompt('Nome da aba nova (ex.: memes, risadas, entradas):');if(!n)return;
+  const r=await fetch('/aba/criar?nome='+encodeURIComponent(n));if(!r.ok)return alert(await r.text());
+  await carregar();const ab=await (await fetch('/abas')).json();aba=Object.keys(ab).find(k=>ab[k]===n.trim())||aba;carregar()};
+// ✏️ EDITAR: nome, emoji (grade ou colado) e imagem própria
+const EMOS=('😂🤣😭😱😮🤔😡😎🗿🤡💀👻😈😇🥶🔥💥💣🔫⚔️🔪👊👏🎉🏆❌✅👍👎👀🫡🙏💪🧠❤️💔💸💰🪙'+
+  '🔊📢📣🔔🚨⏰🎵🎶🎤🎸🥁🎻🎺🎹🎬📺📱💬🎮🕹️👾🚗✈️🚀🍔🍕☕🍺🎂⚽🐶🐱🐴🐔🐸🐒🦆🐍🐉🦖🐐🐷🐮🌙🌞⚡🌧️❄️🌀✨💨🫧🚪💡🤖👽🧟').match(/\p{Extended_Pictographic}\uFE0F?/gu);
+let edB=null,edEmo=null;
+function edIcone(){const i=$('ed-ico');
+  if(edB.icone&&!edB._semimg){i.style.backgroundImage=`url("${edB.icone}?t=${Date.now()}")`;i.textContent=''}
+  else if(edB.tipo!=='som'){i.style.backgroundImage='';i.textContent=ICONE[edB.tipo]}
+  else{i.style.backgroundImage='';i.textContent=edEmo||edB.emoji||'🔊'}}
+function editar(b){
+  edB={...b};edEmo=null;$('ed-nome').value=b.nome;$('ed-emo').value='';
+  $('ed-emojis').innerHTML=EMOS.map(e=>`<button class="${e===b.emoji?'on':''}">${e}</button>`).join('');
+  $('ed-emojis').querySelectorAll('button').forEach(x=>x.onclick=()=>{edEmo=x.textContent;$('ed-emo').value='';
+    $('ed-emojis').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));edIcone()});
+  edIcone();$('ed').style.display='flex';
+}
+$('ed-emo').oninput=e=>{const v=e.target.value.trim();if(v){edEmo=v;edIcone()}};
+$('ed-auto').onclick=()=>{edEmo='';edB.emoji='🎲';edIcone();$('ed-emojis').querySelectorAll('button').forEach(y=>y.classList.remove('on'))};
+$('ed-cancelar').onclick=()=>$('ed').style.display='none';
+$('ed').onclick=e=>{if(e.target.id==='ed')$('ed').style.display='none'};
+$('ed-img').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const r=await fetch('/icone?id='+encodeURIComponent(edB.id)+'&nome='+encodeURIComponent(f.name),{method:'POST',body:f});
+  e.target.value='';if(!r.ok)return alert(await r.text());edB.icone='/icones/'+encodeURIComponent(edB.nome+f.name.slice(f.name.lastIndexOf('.')).toLowerCase());edB._semimg=false;edIcone();carregar()};
+$('ed-semimg').onclick=async()=>{await fetch('/icone/remover?id='+encodeURIComponent(edB.id));edB._semimg=true;edIcone();carregar()};
+$('ed-salvar').onclick=async()=>{
+  let u='/editar?id='+encodeURIComponent(edB.id)+'&nome='+encodeURIComponent($('ed-nome').value.trim());
+  if(edEmo!==null)u+='&emoji='+encodeURIComponent(edEmo);
+  const r=await fetch(u);if(!r.ok)return alert(await r.text());$('ed').style.display='none';carregar()};
+async function apagar(b){   // 🗑: pergunta e manda o arquivo para a Lixeira
+  if(!confirm('Apagar "'+b.nome+'"?\nEle vai para a Lixeira (dá para recuperar).'))return;
+  const r=await fetch('/apagar?id='+encodeURIComponent(b.id));if(!r.ok)alert(await r.text());carregar();
+}
+async function favoritar(b){   // estrela: entra/sai das abas ⭐ sons / ⭐ vídeos (sem tocar nada)
+  await fetch('/favorito?id='+encodeURIComponent(b.id)+'&on='+(b.fav?0:1));carregar();
+}
+function tocar(b,el){
+  if(el){el.classList.add('tocando');setTimeout(()=>el.classList.remove('tocando'),350)}
+  fetch('/tocar?id='+encodeURIComponent(b.id)+'&v='+$('vol').value+'&r='+(($('repetir').checked||$('segurar').checked)?1:0));
+  pausado=false;$('pausa').textContent='⏸';
+}
+let pausado=false;
+$('pausa').onclick=()=>{pausado=!pausado;fetch(pausado?'/pausar':'/continuar');$('pausa').textContent=pausado?'▶':'⏸'};
+$('parar2').onclick=()=>fetch('/parar');
+let atual=null;
+function previa(b){
+  atual=b;const m=$('prev-midia');
+  m.innerHTML=b.tipo==='video'?`<video src="${b.url}" controls autoplay playsinline></video>`:
+              b.tipo==='imagem'?`<img src="${b.url}">`:`<div style="font-size:60px">🔊</div><audio src="${b.url}" controls autoplay></audio>`;
+  m.querySelectorAll('audio,video').forEach(x=>x.volume=+$('volme').value);
+  $('prev-nome').textContent=b.nome;$('prev').style.display='flex';
+}
+function fecharPrevia(){$('prev').style.display='none';$('prev-midia').innerHTML=''}
+$('prev-fechar').onclick=fecharPrevia;
+$('prev').onclick=e=>{if(e.target.id==='prev')fecharPrevia()};
+$('prev-live').onclick=()=>{if(atual)tocar(atual);fecharPrevia()};
+$('busca').oninput=e=>{filtro=e.target.value.trim().toLowerCase();desenhar()};
+$('parar').onclick=()=>fetch('/parar');
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='Escape'){fecharPrevia();return fetch('/parar')}
+  if(e.key===' '){e.preventDefault();return $('pausa').click()}
+  const i=teclas.indexOf(e.key);const itens=lista();const els=document.querySelectorAll('.b');
+  if(i>=0&&itens[i])tocar(itens[i],els[i]);
+});
+$('arq').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('st').textContent='enviando...';
+  const r=await fetch('/enviar?nome='+encodeURIComponent(f.name)+'&tocar='+($('jah').checked?1:0),{method:'POST',body:f});
+  $('st').textContent=r.ok?'foi! ✔':'não deu ('+r.status+')';e.target.value='';aba='📱 do celular';carregar();
+};
+// NO AR: o painel escuta os mesmos avisos do overlay e mostra uma miniatura muda do que está tocando na live
+let fimNoAr=null,local=[];
+const ehCelular=/iPhone|Android|iPad/i.test(navigator.userAgent);
+try{const s=localStorage.getItem('volme');$('volme').value=s!==null?s:(ehCelular?0:0.25)}catch(e){}
+$('volme').oninput=()=>{try{localStorage.setItem('volme',$('volme').value)}catch(e){};local.forEach(m=>m.volume=+$('volme').value);
+  $('prev-midia').querySelectorAll('audio,video').forEach(m=>m.volume=+$('volme').value)};
+// volume na live: lembra o valor e muda NA HORA o que está tocando na live
+try{const s=localStorage.getItem('vol');if(s!==null)$('vol').value=s}catch(e){}
+let tVol=null;$('vol').oninput=()=>{try{localStorage.setItem('vol',$('vol').value)}catch(e){};clearTimeout(tVol);
+  tVol=setTimeout(()=>fetch('/volume?v='+$('vol').value),80)};
+function ouvirAqui(ev){
+  if(ev.acao==='parar'){local.forEach(m=>m.pause());local=[];return}
+  if(ev.acao==='pausar'){local.forEach(m=>m.pause());return}
+  if(ev.acao==='continuar'){local.forEach(m=>m.play());return}
+  if(ev.acao==='tocar'&&!(ev.tipo==='som'&&!ev.quem)){local.forEach(m=>m.pause());local=[]}   // vídeo/pago substitui; som se soma
+  if(ev.tipo==='imagem')return;
+  const ja=local.find(x=>x._id===ev.id);   // mesmo som de novo: volta ao começo, sem cópia por cima
+  if(ja){ja.volume=+$('volme').value;ja.currentTime=0;ja.play().catch(()=>{});return}
+  const m=new Audio(ev.url);m._id=ev.id;m.volume=+$('volme').value;m.loop=!!ev.repetir;m.play().catch(()=>{});
+  local.push(m);m.onended=()=>local=local.filter(x=>x!==m);
+}
+function noAr(ev){
+  if(ev.acao==='pausar'||ev.acao==='continuar'){const v=$('noar-v');ev.acao==='pausar'?v.pause():v.play();$('pt').classList.toggle('on',ev.acao==='continuar');return}
+  const v=$('noar-v'),im=$('noar-i');clearTimeout(fimNoAr);
+  if(ev.acao==='parar'){v.hidden=im.hidden=true;v.pause();$('noar').textContent='nada tocando';$('pt').classList.remove('on');return}
+  $('noar').textContent=(ICONE[ev.tipo]||'')+' '+ev.nome;$('pt').classList.add('on');
+  v.hidden=im.hidden=true;
+  if(ev.tipo==='video'){v.src=ev.url;v.loop=!!ev.repetir;v.hidden=false;v.play();v.onended=()=>noAr({acao:'parar'})}
+  else if(ev.tipo==='imagem'){im.src=ev.url;im.hidden=false;fimNoAr=setTimeout(()=>noAr({acao:'parar'}),4000)}
+  else{const a=new Audio(ev.url);a.muted=true;a.onloadedmetadata=()=>{if(!ev.repetir)fimNoAr=setTimeout(()=>noAr({acao:'parar'}),(a.duration||3)*1000)}}
+}
+function escutar(){const es=new EventSource('/eventos');es.onmessage=m=>{let ev=JSON.parse(m.data);if(ev.acao==='volume'||ev.acao==='fundo'||(ev.acao==='tocar'&&ev.quem))return;if(ev.acao==='iniciou')ev={...ev,acao:'tocar'};noAr(ev);ouvirAqui(ev)};es.onerror=()=>{es.close();setTimeout(escutar,2000)}}
+async function pagoEstado(acao){
+  const r=await (await fetch('/pago/'+(acao||'estado'))).json();
+  if(r.erro)alert(r.erro);
+  $('pago-st').textContent=r.ligado?'LIGADO (lendo o chat da live)':'desligado';$('pago').style.borderColor=r.ligado?'var(--live)':'';
+  const u=r.pedidos.filter(l=>!l.includes('(sem meme)')).slice(-1)[0];$('pago-ult').textContent=u?'último: '+u.split('	').slice(1).join(' · '):'';
+}
+$('pago').onclick=()=>pagoEstado($('pago-st').textContent.startsWith('LIGADO')?'desligar':'ligar');
+setInterval(pagoEstado,5000);pagoEstado();
+escutar();carregar();
+</script></body></html>

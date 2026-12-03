@@ -1,0 +1,13 @@
+{
+  "porta": 8765,
+  "pasta_dados": "",
+  "link_da_live": "https://www.youtube.com/@SEU_CANAL/live",
+  "precos": {"video": 5.00, "imagem": 2.50, "som": 2.50, "caros": 10.00},
+  "obs_porta": 4455,
+  "obs_senha": "",
+  "obs_mics": ["Mic/Aux", "Captura de entrada de áudio"],
+  "obs_fundo": "Fundo animado",
+  "obs_celular": "",
+  "obs_cenas_ocultas": [],
+  "nao_gerar_fundo_com": ["League of Legends.exe"]
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tieta Deck overlay</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#palco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#palco video,#palco img{max-width:70%;max-height:75%;border-radius:18px;box-shadow:0 10px 60px rgba(0,0,0,.7);
+  animation:entra .18s ease-out}
+@keyframes entra{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.pago{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#f5c542;color:#111;font:900 42px Impact,system-ui;
+  padding:8px 22px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:entra .2s ease-out;white-space:nowrap}
+.card{position:absolute;left:30px;bottom:30px;max-width:900px;background:rgba(13,13,18,.88);border:3px solid #f5c542;border-radius:16px;
+  padding:14px 20px;color:#fff;font:700 26px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:entra .25s ease-out}
+.card b{color:#f5c542;font:900 30px Impact,system-ui}.card .cods{margin-top:6px;font-size:24px}
+</style></head><body><div id="palco"></div>
+<script>
+// Fonte 'Navegador' do OBS: http://localhost:8765/overlay, 1920x1080, com 'Controlar áudio pelo OBS' ligado.
+const palco=document.getElementById('palco');let sons=[];
+const LIMITE_PAGO=40;   // meme PAGO (Super Chat) corta sozinho em 40 s (ele: 35-40 s está bom); os que ele toca na mão vão até o fim
+// FILA DOS PAGOS (25/11): um pago por vez. Se chega outro com algo tocando, espera a vez. END/parar corta o atual e
+// passa para o próximo da fila. Clique dele no painel substitui o que estiver tocando (a fila espera).
+let corte=null,atual=null,fila=[];
+function limpar(){palco.innerHTML='';sons.forEach(a=>a.pause());sons=[];document.querySelectorAll('.pago').forEach(t=>t.remove())}
+function proximo(){setTimeout(()=>{if(!atual&&fila.length)tocar(fila.shift())},700)}
+function acabou(ev){if(atual!==ev)return;atual=null;clearTimeout(corte);limpar();proximo()}
+function faixa(ev){const t=document.createElement('div');t.className='pago';t.textContent='💸 '+ev.quem+' mandou!';document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
+function tocar(ev){
+  // SONS SE SOMAM (02/12, ele: 'clicar e tocar mais de um ao mesmo tempo, brincar com a sonorização'): som tocado na mão
+  // não para o que já toca; cada um some sozinho quando acaba. Vídeo/imagem e os PAGOS continuam um por vez.
+  // Parar (Esc/End/botão) corta todos. Máximo de 8 juntos (o mais antigo sai).
+  // O MESMO som de novo (03/12, ele): não empilha cópia; o que já toca volta para o começo.
+  if(ev.tipo==='som'&&!ev.quem){
+    const ja=sons.find(x=>x.dataset_id===ev.id);
+    if(ja){ja.volume=ev.volume;ja.loop=!!ev.repetir;ja.currentTime=0;ja.play().catch(()=>{});return}
+    const a=new Audio(ev.url);a.dataset_id=ev.id;a.volume=ev.volume;a.loop=!!ev.repetir;
+    a.onended=a.onerror=()=>{sons=sons.filter(x=>x!==a)};a.play().catch(()=>{});sons.push(a);
+    if(sons.length>8){sons.shift().pause()}
+    return}
+  clearTimeout(corte);limpar();atual=ev;
+  if(ev.quem){faixa(ev);corte=setTimeout(()=>acabou(ev),LIMITE_PAGO*1000);
+    fetch('/iniciou?'+new URLSearchParams({id:ev.id,quem:ev.quem})).catch(()=>{})}   // o painel mostra 'no ar' agora
+  if(ev.tipo==='som'){const a=new Audio(ev.url);a.volume=ev.volume;a.loop=!!ev.repetir;a.onended=a.onerror=()=>acabou(ev);a.play().catch(()=>acabou(ev));sons.push(a);return}
+  if(ev.tipo==='video'){const v=document.createElement('video');v.src=ev.url;v.volume=ev.volume;v.autoplay=true;v.loop=!!ev.repetir;
+    v.onended=v.onerror=()=>acabou(ev);palco.appendChild(v);return}
+  const i=document.createElement('img');i.src=ev.url;palco.appendChild(i);if(!ev.repetir||ev.quem)setTimeout(()=>acabou(ev),4000)
+}
+function ligar(){
+  const es=new EventSource('/eventos');
+  es.onmessage=m=>{
+    const ev=JSON.parse(m.data);
+    const midias=()=>[...sons,...palco.querySelectorAll('video')];
+    if(ev.acao==='parar'){atual=null;clearTimeout(corte);limpar();return proximo()}
+    if(ev.acao==='pausar')return midias().forEach(m=>m.pause());
+    if(ev.acao==='continuar')return midias().forEach(m=>m.play());
+    if(ev.acao==='volume'){midias().forEach(m=>m.volume=ev.volume);return}   // ele mexeu no 'volume na live'
+    if(ev.acao!=='tocar')return;
+    if(ev.quem&&atual){fila.push(ev);return}    // pago com algo tocando: espera a vez
+    tocar(ev);
+  };
+  es.onerror=()=>{es.close();setTimeout(ligar,2000)};
+}
+ligar();
+// cardápio dos memes pagos: aparece no canto a cada 4 min por 12 s, só quando os memes pagos estão ligados
+let card=[],ind=0;
+async function estado(){try{const r=await (await fetch('/pago/estado')).json();card=r.ligado?r.cardapio:[]}catch(e){card=[]}}
+function mostrarCardapio(){
+  if(!card.length)return;
+  const lote=[];for(let k=0;k<5&&k<card.length;k++){lote.push(card[(ind+k)%card.length])}ind=(ind+5)%card.length;
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML='<b>💸 SEU MEME NA TELA</b><div>Super Chat com o código na mensagem:</div><div class="cods">'+
+    lote.map(i=>'!'+i.codigo+' <span style="color:#f5c542">R$ '+i.preco.toFixed(2).replace('.',',')+'</span>').join(' · ')+'</div>';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),12000);
+}
+estado();setInterval(estado,60000);setTimeout(mostrarCardapio,20000);setInterval(mostrarCardapio,240000);
+</script></body></html>
